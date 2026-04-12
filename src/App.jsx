@@ -486,16 +486,21 @@ export default function App() {
       newQueue = [...newQueue, current];
       showToast('시간 초과 — 카드 보류됨');
     } else if (actionType === 'know') {
-      setSrsData((prev) => {
-        const rec = prev[current.id] ?? { masteryCount: 0 };
-        const next = {
-          masteryCount: rec.masteryCount + 1,
-          nextReview:   getSRSNextDate(rec.masteryCount + 1),
-        };
-        const updated = { ...prev, [current.id]: next };
-        saveLS(LS.SRS, updated);
-        return updated;
-      });
+      const hadFailInSession = (failCount[current.id] ?? 0) > 0;
+      if (!hadFailInSession) {
+        setSrsData((prev) => {
+          const rec = prev[current.id] ?? { masteryCount: 0 };
+          const next = {
+            masteryCount: rec.masteryCount + 1,
+            nextReview:   getSRSNextDate(rec.masteryCount + 1),
+          };
+          const updated = { ...prev, [current.id]: next };
+          saveLS(LS.SRS, updated);
+          return updated;
+        });
+      } else {
+        showToast('오답 이력 — 마스터리 유지');
+      }
       newMastered.push(current);
       setFailCount((p) => { const n = { ...p }; delete n[current.id]; return n; });
     } else {
