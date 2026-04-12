@@ -498,8 +498,6 @@ export default function App() {
           saveLS(LS.SRS, updated);
           return updated;
         });
-      } else {
-        showToast('오답 이력 — 마스터리 유지');
       }
       newMastered.push(current);
       setFailCount((p) => { const n = { ...p }; delete n[current.id]; return n; });
